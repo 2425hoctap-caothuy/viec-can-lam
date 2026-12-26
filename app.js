@@ -169,6 +169,7 @@ function ve() {
   chua.forEach(v => nhom[mucCua(v)].push(v));
   $('phuDe').textContent = THU[thuCua(nay)] + ', ' + ngayThang(nay) + '/' + nay.getFullYear() + '  •  ' + nhom.do.length + ' khẩn cấp, ' + chua.length + ' việc chưa xong';
   $('nutGon').textContent = cd.thuGon ? '▼' : '—';
+  $('nutLoc').hidden = cd.thuGon;
   const ds = $('ds'); ds.textContent = '';
   if (cd.thuGon) {
     const [mau, nen] = nenDang().muc.do;

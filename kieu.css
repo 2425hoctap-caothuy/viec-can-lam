@@ -53,3 +53,12 @@ button.xoa{color:#c62828;border-color:#c62828}
 #hoa b{position:absolute;left:8%;right:8%;top:36%;padding:14px;text-align:center;background:#f6e7a6;border:3px solid #c62828;border-radius:10px;color:#c62828;font-size:22px;white-space:pre-line;z-index:1}
 .nhay header{animation:nhay .7s 5}
 @keyframes nhay{50%{background:#ff8a80}}
+#nutLoc{margin:8px 8px 0;border:2px dashed var(--vien);background:#fff;font-weight:bold;color:var(--ten)}
+#nutLoc[hidden]{display:none}
+.chon-viec{display:flex;gap:8px;align-items:flex-start;border-bottom:1px solid #ddd;padding:6px 0}
+.chon-viec>input{width:22px;height:22px;flex:none;margin-top:6px}
+.chon-viec>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+dialog summary{cursor:pointer;margin:10px 0 4px;color:#0b3d91}
+.goc{white-space:pre-wrap;font-size:15px;max-height:30dvh;overflow:auto;border:1px solid #ddd;padding:6px}
+.nut-doc{margin-top:8px}
+button:disabled{opacity:.5}
