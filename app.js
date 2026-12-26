@@ -170,6 +170,12 @@ function ve() {
   $('phuDe').textContent = THU[thuCua(nay)] + ', ' + ngayThang(nay) + '/' + nay.getFullYear() + '  •  ' + nhom.do.length + ' khẩn cấp, ' + chua.length + ' việc chưa xong';
   $('nutGon').textContent = cd.thuGon ? '▼' : '—';
   $('nutLoc').hidden = cd.thuGon;
+  $('nutGhim').hidden = cd.thuGon || daGhim();
+  // ô nhỏ: cất cả tờ, chỉ còn một ô báo số việc
+  $('to').hidden = !!cd.mini; $('oNho').hidden = !cd.mini;
+  document.body.classList.toggle('mini', !!cd.mini);
+  $('oNho').textContent = '📌 ' + (nhom.do.length ? nhom.do.length + ' việc gấp' : chua.length ? chua.length + ' việc chưa xong' : 'Hết việc') + '  ▲';
+  $('oNho').style.background = nenDang().muc[nhom.do.length ? 'do' : nhom.vang.length ? 'vang' : 'xanh'][0];
   const ds = $('ds'); ds.textContent = '';
   if (cd.thuGon) {
     const [mau, nen] = nenDang().muc.do;
@@ -197,6 +203,7 @@ function danhDau(id) {
   if (v.xong) anMung();
 }
 function doiGon() { cd.thuGon = !cd.thuGon; luuCd(); ve(); }
+function doiMini() { cd.mini = !cd.mini; luuCd(); ve(); }
 
 // ---------- âm thanh: "chuông lấp lánh" (mẫu 3) và "ting ting"
 let am = null, baiDang = null, henTat = 0;
@@ -518,10 +525,32 @@ function veNoi() {
   d.body.append(to);
 }
 
+// ---------- ghim ra màn hình chính
+let moiCai = null;                                          // Chrome, Edge đưa sẵn hộp cài
+const daGhim = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); moiCai = ev; });
+addEventListener('appinstalled', () => { moiCai = null; $('nutGhim').hidden = true; bao('Đã ghim', 'Ra màn hình chính, bấm biểu tượng "Việc cần làm" để mở.'); });
+function ghimManHinh() {
+  if (moiCai) { const m = moiCai; moiCai = null; m.prompt(); return; }
+  const may = navigator.userAgent;
+  const iphone = /iPhone|iPad|iPod/.test(may) || (/Macintosh/.test(may) && navigator.maxTouchPoints > 1);
+  const buoc = /Zalo|FBAN|FBAV/.test(may)
+    ? ['Cô đang mở trong Zalo hoặc Facebook nên chưa ghim được.', 'Bấm nút ••• ở góc trên, chọn "Mở bằng trình duyệt".', 'Mở được trong ' + (iphone ? 'Safari' : 'Chrome') + ' rồi bấm lại nút Ghim.']
+    : iphone ? ['Mở trang này bằng Safari.', 'Bấm nút Chia sẻ (ô vuông có mũi tên đi lên).', 'Kéo xuống, chọn "Thêm vào MH chính", rồi bấm "Thêm".']
+    : /Android/.test(may) ? ['Mở trang này bằng Chrome.', 'Bấm ⋮ ở góc trên bên phải.', 'Chọn "Thêm vào Màn hình chính".']
+    : ['Mở trang này bằng Chrome hoặc Edge.', 'Bấm biểu tượng cài đặt ở cuối thanh địa chỉ.', 'Bấm "Cài đặt".'];
+  mo('Ghim ra màn hình chính', ...buoc.map((b, i) => e('p', null, (i + 1) + '. ' + b)),
+    e('p', { class: 'ghi' }, 'Đã ghim từ trước thì tìm biểu tượng "Việc cần làm" trên màn hình.'),
+    e('div', { class: 'nut-hang' }, nut('Đóng', dong, 'chinh')));
+}
+$('nutGhim').onclick = ghimManHinh;
+
 // ---------- chạy
 $('nutNen').onclick = hopNen;
 $('nutCaiDat').onclick = hopCaiDat;
 $('nutGon').onclick = doiGon;
+$('nutMini').onclick = doiMini;
+$('oNho').onclick = doiMini;
 $('nutNoi').hidden = !('documentPictureInPicture' in window);
 $('nutNoi').onclick = ghimNoi;
 $('dau').addEventListener('pointerdown', dungNhac);
