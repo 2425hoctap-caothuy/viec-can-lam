@@ -3,6 +3,7 @@
    cùng khuôn với viec.json của sticker nên chuyển qua lại bằng tệp được. */
 const KHOA = 'viec-can-lam', KHOA_CD = 'viec-can-lam-cai-dat';
 const THU = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
+const PHIEN_BAN = 'Phiên bản 2';
 const MUC = { do: 'KHẨN CẤP', vang: 'TRUNG BÌNH', xanh: 'CÒN XA' };
 const $ = id => document.getElementById(id);
 
@@ -167,15 +168,16 @@ function ve() {
   const nay = homNay(), chua = duLieu.viec.filter(v => !v.xong), xong = duLieu.viec.filter(v => v.xong);
   const nhom = { do: [], vang: [], xanh: [] };
   chua.forEach(v => nhom[mucCua(v)].push(v));
-  $('phuDe').textContent = THU[thuCua(nay)] + ', ' + ngayThang(nay) + '/' + nay.getFullYear() + '  •  ' + nhom.do.length + ' khẩn cấp, ' + chua.length + ' việc chưa xong';
+  $('phuDe').textContent = THU[thuCua(nay)] + ', ' + ngayThang(nay) + '/' + nay.getFullYear() + '  •  ' + nhom.do.length + ' khẩn cấp, ' + chua.length + ' việc chưa xong  •  ' + PHIEN_BAN;
   $('nutGon').textContent = cd.thuGon ? '▼' : '—';
   $('nutLoc').hidden = cd.thuGon;
   $('nutGhim').hidden = cd.thuGon || daGhim();
   // ô nhỏ: cất cả tờ, chỉ còn một ô báo số việc
   $('to').hidden = !!cd.mini; $('oNho').hidden = !cd.mini;
   document.body.classList.toggle('mini', !!cd.mini);
-  $('oNho').textContent = '📌 ' + (nhom.do.length ? nhom.do.length + ' việc gấp' : chua.length ? chua.length + ' việc chưa xong' : 'Hết việc') + '  ▲';
-  $('oNho').style.background = nenDang().muc[nhom.do.length ? 'do' : nhom.vang.length ? 'vang' : 'xanh'][0];
+  $('oNho').textContent = '📌 ' + nhom.do.length + ' gấp  •  ' + chua.length + ' việc';
+  $('oNho').style.background = nenDang().muc[nhom.do.length ? 'do' : 'xanh'][0];
+  if (cd.mini) datONho(cd.miniX, cd.miniY);
   const ds = $('ds'); ds.textContent = '';
   if (cd.thuGon) {
     const [mau, nen] = nenDang().muc.do;
@@ -550,7 +552,27 @@ $('nutNen').onclick = hopNen;
 $('nutCaiDat').onclick = hopCaiDat;
 $('nutGon').onclick = doiGon;
 $('nutMini').onclick = doiMini;
-$('oNho').onclick = doiMini;
+// kéo ô nhỏ đi chỗ khác thì nhớ chỗ mới; chỉ chạm thì mở tờ
+function datONho(x, y) {
+  const o = $('oNho');
+  if (x == null || o.hidden) return;
+  o.style.left = Math.max(0, Math.min(x, innerWidth - o.offsetWidth)) + 'px';
+  o.style.top = Math.max(0, Math.min(y, innerHeight - o.offsetHeight)) + 'px';
+  o.style.right = 'auto';
+}
+let keoNho = null, vuaKeo = false;
+$('oNho').onpointerdown = ev => {
+  const k = $('oNho').getBoundingClientRect();
+  keoNho = { x: ev.clientX, y: ev.clientY, dx: ev.clientX - k.left, dy: ev.clientY - k.top }; vuaKeo = false;
+  $('oNho').setPointerCapture(ev.pointerId);
+};
+$('oNho').onpointermove = ev => {
+  if (!keoNho || (!vuaKeo && Math.abs(ev.clientX - keoNho.x) + Math.abs(ev.clientY - keoNho.y) <= 5)) return;
+  vuaKeo = true; cd.miniX = ev.clientX - keoNho.dx; cd.miniY = ev.clientY - keoNho.dy; datONho(cd.miniX, cd.miniY);
+};
+$('oNho').onpointerup = $('oNho').onpointercancel = () => { keoNho = null; if (vuaKeo) luuCd(); };
+$('oNho').onclick = () => { if (vuaKeo) vuaKeo = false; else doiMini(); };
+addEventListener('resize', () => datONho(cd.miniX, cd.miniY));
 $('nutNoi').hidden = !('documentPictureInPicture' in window);
 $('nutNoi').onclick = ghimNoi;
 $('dau').addEventListener('pointerdown', dungNhac);
